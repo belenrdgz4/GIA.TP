@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APDP · Asistente Conversacional · EJE Consultora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Outfit:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1F4E79; --accent:#2E75B6;
+  --signal:#FF5A1F; --signal-2:#FF7A45; --signal-soft:#FFF1EB; --signal-ink:#C2410C;
+  --text:#16202C; --text-2:#5A6675; --text-3:#9AA6B4;
+  --line:#E1E7EE; --bg:#F4F6F9;
+  --fd:'Sora',sans-serif; --fb:'Outfit',sans-serif; --fm:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fb);background:linear-gradient(135deg,var(--primary) 0%,#0d2944 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+.container{width:100%;max-width:480px;height:90vh;max-height:800px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.header{background:linear-gradient(135deg,var(--primary) 0%,var(--accent) 100%);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.mark{width:44px;height:44px;background:#fff;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--primary);font-weight:800;font-size:16px;font-family:var(--fd);position:relative;overflow:hidden;flex:none}
+.mark::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,var(--signal) 60%);opacity:.85}
+.mark span{position:relative;z-index:1}
+.h-info{flex:1}
+.h-info h1{font-family:var(--fd);font-size:15px;font-weight:600;letter-spacing:-.01em}
+.h-info p{font-size:11.5px;opacity:.9;display:flex;align-items:center;gap:6px;font-family:var(--fm)}
+.dot{width:8px;height:8px;background:#4ade80;border-radius:50%;display:inline-block}
+.demo-banner{background:var(--signal-soft);color:var(--signal-ink);padding:7px 14px;font-size:11px;text-align:center;border-bottom:1px solid rgba(255,90,31,.2);font-family:var(--fm);font-weight:600;letter-spacing:.05em}
+.chat{flex:1;overflow-y:auto;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.5;word-wrap:break-word;white-space:pre-wrap;font-family:var(--fb)}
+.msg.bot{background:#fff;color:var(--text);align-self:flex-start;border-bottom-left-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.msg.user{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.typing{display:flex;gap:4px;padding:13px 15px}
+.typing span{width:6px;height:6px;background:var(--text-3);border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start;max-width:90%}
+.quick button{background:#fff;border:1px solid var(--line);color:var(--primary);padding:7px 13px;border-radius:18px;font-size:12px;cursor:pointer;font-family:var(--fb);font-weight:500;transition:.15s}
+.quick button:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.input-area{padding:12px;background:#fff;border-top:1px solid var(--line);display:flex;gap:8px}
+.input-area input{flex:1;padding:12px 16px;border:1px solid var(--line);border-radius:24px;font-size:14px;outline:none;font-family:var(--fb)}
+.input-area input:focus{border-color:var(--signal)}
+.send-btn{background:var(--signal);color:#fff;border:none;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;transition:.15s;display:flex;align-items:center;justify-content:center}
+.send-btn:hover{background:var(--signal-2)}
+.prod-card{background:var(--bg);border-left:3px solid var(--primary);padding:11px 14px;border-radius:8px;margin-top:8px;font-size:13px;line-height:1.5}
+.prod-card strong{color:var(--primary);font-family:var(--fd)}
+.stk-ok{color:#1E8E3E;font-weight:600;font-family:var(--fm);font-size:11.5px}
+.stk-low{color:var(--signal-ink);font-weight:600;font-family:var(--fm);font-size:11.5px}
+.stk-out{color:#dc2626;font-weight:600;font-family:var(--fm);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="mark"><span>E</span></div>
+    <div class="h-info">
+      <h1>APDP · Asistente B2B</h1>
+      <p><span class="dot"></span>EN LÍNEA · 24/7</p>
+    </div>
+  </div>
+  <div class="demo-banner">MOCK · INICIATIVA A · ANEXO DEL TP DE GESTIÓN DE LA IA</div>
+  <div class="chat" id="chat"></div>
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Escribí tu consulta..." autocomplete="off">
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<script>
+const catalog = [
+  {sku:"AP-4521",tipo:"Amortiguador delantero",marca:"Toyota",modelo:"Hilux 4x4",desde:2016,hasta:2020,precio:65,stock:140},
+  {sku:"AP-4522",tipo:"Amortiguador trasero",marca:"Toyota",modelo:"Hilux 4x4",desde:2016,hasta:2020,precio:58,stock:95},
+  {sku:"AP-4530",tipo:"Amortiguador delantero",marca:"Toyota",modelo:"Hilux 4x4",desde:2021,hasta:2024,precio:72,stock:80},
+  {sku:"AP-4531",tipo:"Amortiguador trasero",marca:"Toyota",modelo:"Hilux 4x4",desde:2021,hasta:2024,precio:64,stock:72},
+  {sku:"AP-3201",tipo:"Amortiguador delantero",marca:"Ford",modelo:"Ranger",desde:2012,hasta:2019,precio:62,stock:110},
+  {sku:"AP-3202",tipo:"Amortiguador trasero",marca:"Ford",modelo:"Ranger",desde:2012,hasta:2019,precio:55,stock:88},
+  {sku:"AP-3210",tipo:"Amortiguador delantero",marca:"Ford",modelo:"Ranger",desde:2020,hasta:2024,precio:70,stock:65},
+  {sku:"AP-3211",tipo:"Amortiguador trasero",marca:"Ford",modelo:"Ranger",desde:2020,hasta:2024,precio:62,stock:58},
+  {sku:"AP-2105",tipo:"Amortiguador delantero",marca:"Volkswagen",modelo:"Amarok",desde:2010,hasta:2020,precio:68,stock:9},
+  {sku:"AP-2106",tipo:"Amortiguador trasero",marca:"Volkswagen",modelo:"Amarok",desde:2010,hasta:2020,precio:60,stock:0},
+  {sku:"AP-1810",tipo:"Amortiguador delantero",marca:"Chevrolet",modelo:"S10",desde:2012,hasta:2020,precio:60,stock:75},
+  {sku:"AP-1811",tipo:"Amortiguador trasero",marca:"Chevrolet",modelo:"S10",desde:2012,hasta:2020,precio:53,stock:60},
+  {sku:"AP-5510",tipo:"Amortiguador delantero",marca:"Renault",modelo:"Sandero",desde:2014,hasta:2024,precio:45,stock:180},
+  {sku:"AP-5511",tipo:"Amortiguador trasero",marca:"Renault",modelo:"Sandero",desde:2014,hasta:2024,precio:40,stock:165},
+  {sku:"AP-5520",tipo:"Amortiguador delantero",marca:"Renault",modelo:"Kangoo",desde:2010,hasta:2020,precio:48,stock:92},
+  {sku:"AP-5521",tipo:"Amortiguador trasero",marca:"Renault",modelo:"Kangoo",desde:2010,hasta:2020,precio:42,stock:85},
+  {sku:"AP-6010",tipo:"Amortiguador delantero",marca:"Fiat",modelo:"Cronos",desde:2018,hasta:2024,precio:42,stock:200},
+  {sku:"AP-6011",tipo:"Amortiguador trasero",marca:"Fiat",modelo:"Cronos",desde:2018,hasta:2024,precio:38,stock:175},
+  {sku:"AP-7010",tipo:"Amortiguador delantero",marca:"Peugeot",modelo:"208",desde:2013,hasta:2023,precio:44,stock:130},
+  {sku:"AP-7011",tipo:"Amortiguador trasero",marca:"Peugeot",modelo:"208",desde:2013,hasta:2023,precio:39,stock:115},
+  {sku:"AP-8010",tipo:"Amortiguador delantero",marca:"Volkswagen",modelo:"Gol",desde:2013,hasta:2024,precio:40,stock:220},
+  {sku:"AP-8011",tipo:"Amortiguador trasero",marca:"Volkswagen",modelo:"Gol",desde:2013,hasta:2024,precio:36,stock:195},
+  {sku:"ED-1001",tipo:"Extremo de dirección",marca:"Toyota",modelo:"Hilux",desde:2016,hasta:2024,precio:28,stock:145},
+  {sku:"ED-1002",tipo:"Extremo de dirección",marca:"Ford",modelo:"Ranger",desde:2012,hasta:2024,precio:26,stock:120},
+  {sku:"ED-1003",tipo:"Extremo de dirección",marca:"Volkswagen",modelo:"Amarok",desde:2010,hasta:2024,precio:27,stock:90},
+  {sku:"ED-1010",tipo:"Extremo de dirección",marca:"Renault",modelo:"Sandero",desde:2014,hasta:2024,precio:18,stock:210},
+  {sku:"RT-2001",tipo:"Rótula de suspensión",marca:"Toyota",modelo:"Hilux",desde:2016,hasta:2024,precio:22,stock:160},
+  {sku:"RT-2002",tipo:"Rótula de suspensión",marca:"Ford",modelo:"Ranger",desde:2012,hasta:2024,precio:21,stock:140},
+  {sku:"PS-3001",tipo:"Parrilla de suspensión",marca:"Toyota",modelo:"Hilux",desde:2016,hasta:2024,precio:95,stock:45},
+  {sku:"PS-3002",tipo:"Parrilla de suspensión",marca:"Ford",modelo:"Ranger",desde:2012,hasta:2024,precio:90,stock:38},
+];
+const dist = {nombre:"Repuestera Mendoza",descuento:22};
+
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();}
+function dB(t){const b={"toyota":"Toyota","ford":"Ford","volkswagen":"Volkswagen","vw":"Volkswagen","chevrolet":"Chevrolet","chevy":"Chevrolet","renault":"Renault","fiat":"Fiat","peugeot":"Peugeot"};for(const[k,v]of Object.entries(b))if(t.includes(k))return v;return null;}
+function dM(t){const m={"hilux":"Hilux","ranger":"Ranger","amarok":"Amarok","s10":"S10","sandero":"Sandero","kangoo":"Kangoo","cronos":"Cronos","208":"208","gol":"Gol"};for(const[k,v]of Object.entries(m))if(t.includes(k))return v;return null;}
+function dY(t){const m=t.match(/\b(19|20)\d{2}\b/);return m?parseInt(m[0]):null;}
+function d4(t){return /\b4x4|4\s*x\s*4|cuatro\s*por\s*cuatro\b/.test(t);}
+function dP(t){if(/amortiguador|amorti/.test(t))return"Amortiguador";if(/extremo|direccion/.test(t))return"Extremo de dirección";if(/rotula/.test(t))return"Rótula de suspensión";if(/parrilla|brazo|suspensio?n/.test(t))return"Parrilla de suspensión";return null;}
+function dPos(t){if(/delante|frontal|adelante/.test(t))return"delantero";if(/trasero|atras|posterior/.test(t))return"trasero";return null;}
+function dI(t){if(/\bhola|buenas|buen\s*dia\b/.test(t))return"saludo";if(/\bayuda|ayudar|como\s*funciona\b/.test(t))return"ayuda";if(/\bcatalogo|productos\b/.test(t))return"catalogo";if(/\bcotizar|presupuesto\b/.test(t))return"cotizar";if(/\bstock\b/.test(t))return"stock";if(/\bgracias|chau\b/.test(t))return"despedida";if(/\bvendedor|humano|persona\b/.test(t))return"escalar";return"consulta";}
+function dSku(t){const m=t.match(/\b([A-Z]{2}-\d{4})\b/i);return m?m[1].toUpperCase():null;}
+
+function search(f){return catalog.filter(p=>{
+  if(f.marca&&p.marca!==f.marca)return false;
+  if(f.modelo&&!p.modelo.toLowerCase().includes(f.modelo.toLowerCase()))return false;
+  if(f.año&&(f.año<p.desde||f.año>p.hasta))return false;
+  if(f.tipo&&!p.tipo.toLowerCase().includes(f.tipo.toLowerCase()))return false;
+  if(f.posicion&&!p.tipo.toLowerCase().includes(f.posicion))return false;
+  if(f.is4x4&&!p.modelo.toLowerCase().includes("4x4"))return false;
+  return true;
+});}
+function stkB(s){if(s===0)return'<span class="stk-out">SIN STOCK</span>';if(s<20)return'<span class="stk-low">STOCK BAJO ('+s+' u.)</span>';return'<span class="stk-ok">Stock OK ('+s+' u.)</span>';}
+function price(p){return"USD "+p.toFixed(2)+" lista · <strong>USD "+(p*(1-dist.descuento/100)).toFixed(2)+"</strong> con tu "+dist.descuento+"%";}
+function fmtP(p){return'<div class="prod-card"><strong>'+p.sku+'</strong> · '+p.tipo+'<br>Aplicación: '+p.marca+' '+p.modelo+' '+p.desde+'-'+p.hasta+'<br>'+price(p.precio)+'<br>'+stkB(p.stock)+'</div>';}
+
+function genResp(text){
+  const t=norm(text);
+  const intent=dI(t);
+  const sku=dSku(text);
+  if(sku){const p=catalog.find(x=>x.sku===sku);if(p)return{text:"Acá tenés el detalle del "+sku+":",html:fmtP(p),quick:["Cotizar este producto","Ver otros amortiguadores"]};return{text:"No encuentro el SKU "+sku+" en mi catálogo. Verificá la nomenclatura o consultame por marca y modelo del vehículo."};}
+  switch(intent){
+    case"saludo":return{text:"¡Hola "+dist.nombre+"! 👋\nSoy el asistente comercial de APDP. Estoy disponible 24/7 para consultas sobre productos, stock y precios.\n\n¿En qué puedo ayudarte?",quick:["Consultar por un vehículo","Ver catálogo","Hablar con vendedor"]};
+    case"ayuda":return{text:"Te puedo ayudar con:\n\n• Buscar el producto correcto para un vehículo\n• Consultar stock y precios\n• Generar pre-cotizaciones\n• Conectarte con tu vendedor asignado\n\nProbá escribir marca y modelo del vehículo del cliente.",quick:["Hilux 4x4 2018","Renault Sandero 2020","Ranger 2015"]};
+    case"catalogo":const marcas=[...new Set(catalog.map(p=>p.marca))];return{text:"Tenemos productos para las principales marcas del mercado argentino:\n\n"+marcas.map(m=>"• "+m).join("\n")+"\n\nDecime marca y modelo del vehículo y te paso las opciones.",quick:["Toyota Hilux","Ford Ranger","Volkswagen Amarok"]};
+    case"despedida":return{text:"Un placer ayudarte, "+dist.nombre+". Cualquier consulta estoy disponible 24/7. 👋"};
+    case"escalar":return{text:"Perfecto, te conecto con tu vendedor asignado.\n\n📞 Vendedor: Diego Fernández\n📱 +54 9 11 4567-8901\n📧 diego.fernandez@autopartesdelplata.com.ar\n\nLe estoy reenviando el contexto de nuestra conversación. Se va a comunicar con vos durante el horario comercial (mañana 9:00)."};
+    case"consulta":default:
+      const f={marca:dB(t),modelo:dM(t),año:dY(t),tipo:dP(t),posicion:dPos(t),is4x4:d4(t)};
+      if(!f.marca&&!f.modelo&&!f.tipo)return{text:'Disculpame, no me quedó claro. ¿Me podés decir marca y modelo del vehículo? Por ejemplo: "amortiguador para Toyota Hilux 2018".',quick:["Hilux 4x4 2018","Ranger 2015","Sandero 2020"]};
+      let r=search(f);
+      if(r.length===0&&f.año){const alt=search({...f,año:null});if(alt.length>0){const a=[...new Set(alt.map(p=>p.desde+"-"+p.hasta))].join(", ");return{text:"Encontré productos para "+(f.marca||"")+" "+(f.modelo||"")+" pero no específicamente para el año "+f.año+". Los años cubiertos son: "+a+".\n\n¿Querés que te muestre las opciones disponibles?",quick:["Sí, mostrame las opciones","Conectame con vendedor"]};}}
+      if(r.length===0)return{text:"No tengo en catálogo el producto para esa combinación. Si querés, te conecto con un vendedor humano para que evalúe alternativas o pedidos especiales.",quick:["Hablar con vendedor","Ver catálogo"]};
+      const lim=r.slice(0,4);
+      const rest=r.length-lim.length;
+      let resp="";
+      if(f.marca&&f.modelo&&f.año)resp="Para "+f.marca+" "+f.modelo+" "+f.año+" "+(f.is4x4?"4x4 ":"")+"tengo estas opciones:";
+      else if(f.marca&&f.modelo)resp="Para "+f.marca+" "+f.modelo+" tengo estas opciones disponibles:";
+      else resp="Encontré "+r.length+" producto"+(r.length>1?"s":"")+" que coincide"+(r.length>1?"n":"")+" con tu consulta:";
+      const html=lim.map(fmtP).join("");
+      const extra=rest>0?"\n\nHay "+rest+" producto"+(rest>1?"s":"")+" más en el catálogo. ¿Querés que te los muestre o filtrás más?":"";
+      return{text:resp+extra,html:html,quick:["Cotizar","Más opciones","Hablar con vendedor"]};
+  }
+}
+
+const chat=document.getElementById("chat");
+const userInput=document.getElementById("userInput");
+function addMsg(text,sender,html,quick){
+  const m=document.createElement("div");
+  m.className="msg "+sender;
+  m.innerHTML=text.replace(/\n/g,"<br>")+(html?html:"");
+  chat.appendChild(m);
+  if(quick&&quick.length>0){const q=document.createElement("div");q.className="quick";quick.forEach(r=>{const b=document.createElement("button");b.textContent=r;b.onclick=()=>{userInput.value=r;sendMsg();};q.appendChild(b);});chat.appendChild(q);}
+  chat.scrollTop=chat.scrollHeight;
+}
+function showTyping(){const t=document.createElement("div");t.className="msg bot typing";t.id="ty-i";t.innerHTML="<span></span><span></span><span></span>";chat.appendChild(t);chat.scrollTop=chat.scrollHeight;}
+function hideTyping(){const t=document.getElementById("ty-i");if(t)t.remove();}
+function sendMsg(){const text=userInput.value.trim();if(!text)return;document.querySelectorAll(".quick").forEach(e=>e.remove());addMsg(text,"user");userInput.value="";showTyping();setTimeout(()=>{hideTyping();const r=genResp(text);addMsg(r.text,"bot",r.html,r.quick);},600+Math.random()*600);}
+userInput.addEventListener("keypress",e=>{if(e.key==="Enter")sendMsg();});
+window.onload=()=>{setTimeout(()=>{addMsg("👋 Hola! Soy el Asistente Comercial de APDP.\n\nEstás conectado como: <strong>"+dist.nombre+"</strong> (descuento "+dist.descuento+"%).\n\nPodés consultarme sobre productos, stock, precios o pedir cotización. Probá con algún ejemplo:","bot",null,["Necesito amortiguador para Hilux 4x4 2018","Tienen para Sandero 2020?","Stock del SKU AP-3201","¿Cómo funcionás?"]);},400);};
+</script>
+</body>
+</html>

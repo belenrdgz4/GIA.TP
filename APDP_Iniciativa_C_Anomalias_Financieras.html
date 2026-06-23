@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APDP · Detección de Anomalías · EJE Consultora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1F4E79; --primary-d:#15334F; --accent:#2E75B6;
+  --signal:#FF5A1F; --signal-2:#FF7A45; --signal-soft:#FFF1EB; --signal-ink:#C2410C;
+  --bg:#F4F6F9; --bg-2:#FFFFFF; --bg-3:#EBEFF4; --surface:#FFFFFF;
+  --text:#16202C; --text-2:#5A6675; --text-3:#9AA6B4;
+  --line:#E1E7EE;
+  --fd:'Sora',sans-serif; --fb:'Outfit',sans-serif; --fm:'IBM Plex Mono',monospace;
+  --sh:0 4px 18px rgba(20,48,79,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:700;letter-spacing:-.01em}
+
+.header{background:linear-gradient(135deg,var(--primary) 0%,var(--accent) 100%);color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 4px rgba(0,0,0,.1);flex-wrap:wrap;gap:12px}
+.h-left{display:flex;align-items:center;gap:16px}
+.mark{width:42px;height:42px;background:#fff;color:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;font-family:var(--fd);position:relative;overflow:hidden;flex:none}
+.mark::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,var(--signal) 60%);opacity:.85}
+.mark span{position:relative;z-index:1}
+.h-info h1{font-family:var(--fd);font-size:17px;font-weight:600;letter-spacing:-.01em}
+.h-info p{font-size:12px;opacity:.88;font-family:var(--fm);margin-top:2px}
+.demo-pill{background:var(--signal-soft);color:var(--signal-ink);padding:6px 14px;border-radius:18px;font-size:11px;font-family:var(--fm);font-weight:600;letter-spacing:.05em}
+
+.container{max-width:1400px;margin:0 auto;padding:24px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:var(--surface);padding:22px;border-radius:14px;box-shadow:var(--sh);border-left:4px solid #1E8E3E}
+.kpi.warn{border-left-color:#D98200}
+.kpi.danger{border-left-color:var(--signal)}
+.kpi.info{border-left-color:var(--accent)}
+.kpi-l{font-family:var(--fm);font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.kpi-v{font-family:var(--fd);font-size:30px;font-weight:800;color:var(--text);margin-top:6px;letter-spacing:-.02em}
+.kpi-v.red{color:#dc2626}.kpi-v.green{color:#1E8E3E}.kpi-v.amber{color:#D98200}
+.kpi-t{font-size:12px;margin-top:4px;color:var(--text-2);font-family:var(--fm)}
+
+.panel{background:var(--surface);border-radius:14px;padding:22px;box-shadow:var(--sh);margin-bottom:16px;border:1px solid var(--line)}
+.panel-title{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--primary);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.f-btn{padding:7px 14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);font-size:12px;cursor:pointer;color:var(--text-2);font-family:var(--fb);font-weight:500;transition:.15s}
+.f-btn:hover{border-color:var(--signal);color:var(--signal-ink)}
+.f-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:11px 13px;background:var(--bg-3);color:var(--text-2);font-family:var(--fm);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--line)}
+td{padding:13px;border-bottom:1px solid var(--line);color:var(--text)}
+tr.tx-row{cursor:pointer;transition:background .15s}
+tr.tx-row:hover{background:var(--bg-3)}
+
+.score{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:14px;font-weight:600;font-size:11.5px;font-family:var(--fm)}
+.s-low{background:#d1fae5;color:#065f46}
+.s-med{background:var(--signal-soft);color:var(--signal-ink)}
+.s-high{background:#fee2e2;color:#991b1b}
+.s-dot{width:6px;height:6px;border-radius:50%}
+.s-dot.low{background:#10b981}.s-dot.med{background:var(--signal)}.s-dot.high{background:#ef4444}
+
+.amount{font-family:var(--fm);font-weight:600}
+
+.status{padding:3px 10px;border-radius:11px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-family:var(--fm)}
+.st-pending{background:#dbeafe;color:#1e40af}
+.st-approved{background:#d1fae5;color:#065f46}
+.st-blocked{background:#fee2e2;color:#991b1b}
+
+/* Drawer */
+.dr-bg{position:fixed;inset:0;background:rgba(15,29,46,.55);z-index:100;display:none;backdrop-filter:blur(4px)}
+.dr-bg.open{display:block}
+.drawer{position:fixed;top:0;right:0;width:100%;max-width:560px;height:100vh;background:var(--surface);box-shadow:-4px 0 24px rgba(0,0,0,.25);z-index:101;transform:translateX(100%);transition:transform .3s ease;overflow-y:auto;padding:28px}
+.drawer.open{transform:translateX(0)}
+.dr-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.dr-h h2{font-family:var(--fd);font-size:18px;color:var(--primary)}
+.dr-h .sub{font-size:12px;color:var(--text-2);margin-top:4px;font-family:var(--fm)}
+.close-btn{background:var(--bg-3);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--text-2)}
+
+.d-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.d-row strong{color:var(--text-2);font-family:var(--fm);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.d-row .v{font-family:var(--fb);color:var(--text)}
+
+.reason{padding:14px;border-radius:10px;margin:18px 0;font-size:12.5px}
+.reason.med{background:var(--signal-soft);border-left:3px solid var(--signal)}
+.reason.high{background:#fee2e2;border-left:3px solid #dc2626}
+.reason.low{background:#d1fae5;border-left:3px solid #10b981}
+.reason h4{font-family:var(--fd);font-size:13px;margin-bottom:9px}
+.reason.med h4{color:var(--signal-ink)}
+.reason.high h4{color:#991b1b}
+.reason.low h4{color:#065f46}
+.reason ul{list-style:none}
+.reason ul li{padding:3px 0 3px 16px;position:relative;line-height:1.5}
+.reason ul li::before{content:"▸";position:absolute;left:0}
+.reason.med ul li::before{color:var(--signal-ink)}
+.reason.high ul li::before{color:#991b1b}
+.reason.low ul li::before{color:#065f46}
+
+.actions{display:flex;gap:10px;margin-top:22px}
+.act{flex:1;padding:12px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font-size:13px;font-family:var(--fd);transition:.15s}
+.act-app{background:#1E8E3E;color:#fff}.act-app:hover{background:#166e30}
+.act-blk{background:#dc2626;color:#fff}.act-blk:hover{background:#b91c1c}
+.act-rev{background:var(--signal);color:#fff}.act-rev:hover{background:var(--signal-2)}
+
+.meter{margin:22px 0}
+.m-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.m-h strong{font-family:var(--fd);font-size:13px;font-weight:600}
+.m-track{width:100%;height:12px;background:linear-gradient(to right,#10b981 0%,var(--signal) 50%,#ef4444 100%);border-radius:6px;position:relative}
+.m-pt{position:absolute;top:-8px;width:4px;height:28px;background:var(--text);transform:translateX(-50%);border-radius:2px}
+.m-l{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;color:var(--text-3);font-family:var(--fm)}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:13px 22px;border-radius:11px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:200;opacity:0;transition:opacity .3s,transform .3s;transform:translateY(20px);font-family:var(--fb)}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-left">
+    <div class="mark"><span>E</span></div>
+    <div class="h-info">
+      <h1>APDP · Detección de Anomalías Financieras</h1>
+      <p>POWERED BY MS SENTINEL · ISOLATION FOREST · MONITOREO 24/7</p>
+    </div>
+  </div>
+  <div class="demo-pill">MOCK · INICIATIVA C</div>
+</div>
+
+<div class="container">
+
+  <div class="kpi-grid">
+    <div class="kpi info">
+      <div class="kpi-l">Transacciones del mes</div>
+      <div class="kpi-v">427</div>
+      <div class="kpi-t">USD 2,1M procesados</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">Procesadas sin alerta</div>
+      <div class="kpi-v green">414</div>
+      <div class="kpi-t">96,9% normal</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-l">En revisión humana</div>
+      <div class="kpi-v amber">11</div>
+      <div class="kpi-t">Score medio (40–70)</div>
+    </div>
+    <div class="kpi danger">
+      <div class="kpi-l">Bloqueadas precautoriamente</div>
+      <div class="kpi-v red">2</div>
+      <div class="kpi-t">USD 28.300 protegidos</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <span>Transacciones recientes</span>
+      <div class="filters">
+        <button class="f-btn active" onclick="setF('todas',this)">Todas</button>
+        <button class="f-btn" onclick="setF('alta',this)">Alta anomalía</button>
+        <button class="f-btn" onclick="setF('media',this)">Media</button>
+        <button class="f-btn" onclick="setF('baja',this)">Normal</button>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha / hora</th>
+          <th>Beneficiario</th>
+          <th>Concepto</th>
+          <th style="text-align:right">Monto</th>
+          <th>Aprobador</th>
+          <th>Score</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tx"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="dr-bg" id="drBg" onclick="if(event.target===this) closeDr()"></div>
+<div class="drawer" id="drawer">
+  <div id="drC"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const txs=[
+  {id:"TX-2026-0427",fecha:"09/06/2026 10:15",beneficiario:"ACEROS DEL SUR S.A.",cbu:"0072001220000010101234",concepto:"Compra acero · Factura A 0042-00012345",monto:8200,aprobador:"Laura Méndez (Gte. Adm.)",score:4,estado:"approved",rl:["Beneficiario habitual (47 operaciones previas)","CBU coincide con histórico","Monto dentro del rango habitual (USD 7.500 – 9.000)","Aprobado en horario laboral","Patrón estacional normal"]},
+  {id:"TX-2026-0428",fecha:"09/06/2026 11:32",beneficiario:"TRANSPORTES LOGÍSTICA S.R.L.",cbu:"0150030001234567890123",concepto:"Flete junio · Factura A 0001-00023456",monto:3450,aprobador:"Laura Méndez (Gte. Adm.)",score:6,estado:"approved",rl:["Beneficiario habitual (24 operaciones previas)","CBU verificado","Monto consistente con servicios mensuales","Aprobado en horario laboral"]},
+  {id:"TX-2026-0429",fecha:"09/06/2026 14:08",beneficiario:"ENERGÍA ARGENTINA S.A.",cbu:"0170024500001234567890",concepto:"Servicio eléctrico mayo 2026",monto:6780,aprobador:"Sistema (débito automático)",score:3,estado:"approved",rl:["Servicio recurrente identificado","Débito automático autorizado","Monto dentro del rango estacional esperado"]},
+  {id:"TX-2026-0430",fecha:"09/06/2026 15:44",beneficiario:"CAUCHOS PREMIUM S.A.",cbu:"0070071420000567890123",concepto:"Compra materia prima · Factura A 0003-00034567",monto:11500,aprobador:"Laura Méndez (Gte. Adm.)",score:8,estado:"approved",rl:["Beneficiario habitual (18 operaciones previas)","CBU verificado","Monto ligeramente alto pero dentro de rango anual"]},
+  {id:"TX-2026-0431",fecha:"09/06/2026 16:21",beneficiario:"INSUMOS METALÚRGICOS S.A.",cbu:"0150030004567890123456",concepto:"Compra materia prima nueva línea",monto:4900,aprobador:"Laura Méndez (Gte. Adm.)",score:52,estado:"pending",rm:["Nuevo proveedor (primera operación)","Sin histórico previo para comparación","Monto moderado, consistente con compras similares","Aprobador habitual"]},
+  {id:"TX-2026-0432",fecha:"09/06/2026 17:55",beneficiario:"SOFTWARE LICENCIAS DEL PLATA",cbu:"0070070120007890123456",concepto:"Renovación anual licencias Office",monto:12400,aprobador:"Laura Méndez (Gte. Adm.)",score:48,estado:"pending",rm:["Pago anual no recurrente (no aparece en frecuencias mensuales típicas)","Beneficiario con solo 1 operación previa (mismo concepto, año anterior)","Monto coherente con operación previa similar (USD 10.800 en 2025)"]},
+  {id:"TX-2026-0433",fecha:"08/06/2026 23:15",beneficiario:"MARTÍN R. GARCÍA",cbu:"0050080001234567890123",concepto:"Devolución compra equivocada",monto:850,aprobador:"Diego Fernández (Vendedor)",score:64,estado:"pending",rm:["Transferencia a persona física inusual","Aprobada fuera de horario laboral","Aprobador no habitual para pagos (vendedor en lugar de Administración)","Monto bajo reduce riesgo"]},
+  {id:"TX-2026-0434",fecha:"09/06/2026 19:42",beneficiario:"ACEROS DEL SUR S.A.",cbu:"0072001220000010101239",concepto:"Pago urgente · Cambio de cuenta bancaria",monto:14800,aprobador:"Solicitado por correo (sin aprobación interna)",score:87,estado:"blocked",rh:["🚨 CBU parecido al habitual pero distinto en 2 dígitos finales (potencial suplantación)","🚨 Aprobación solicitada fuera de horario laboral (19:42 hs un viernes)","🚨 Concepto inusual: 'cambio de cuenta bancaria' sin notificación formal previa","🚨 Monto significativamente superior al promedio habitual con ACEROS DEL SUR (USD 8.200)","🚨 Patrón de urgencia detectado en el correo de solicitud (red flag clásica de fraude)","🚨 No hay registro previo de cambio de CBU en el sistema de proveedores"]},
+  {id:"TX-2026-0435",fecha:"08/06/2026 18:30",beneficiario:"DISTRIBUIDORA REGIONAL S.A.",cbu:"0050090012345678901234",concepto:"Pago a proveedor",monto:13500,aprobador:"Pedro Jimenez (no autorizado)",score:79,estado:"blocked",rh:["🚨 Aprobador no incluido en lista blanca para pagos > USD 5.000","🚨 Beneficiario sin operaciones previas registradas en el sistema","🚨 Concepto genérico sin referencia a factura específica","🚨 CBU no validado contra base de proveedores aprobados"]}
+];
+let cf="todas";
+function sc(s){if(s>=70)return"high";if(s>=40)return"med";return"low";}
+function sl(s){if(s>=70)return"ALTA";if(s>=40)return"MEDIA";return"Normal";}
+function sL(e){return{approved:"Aprobada",pending:"En revisión",blocked:"Bloqueada"}[e]||e;}
+
+function render(){
+  const tb=document.getElementById("tx");tb.innerHTML="";
+  const f=txs.filter(t=>{if(cf==="todas")return true;if(cf==="alta")return t.score>=70;if(cf==="media")return t.score>=40&&t.score<70;if(cf==="baja")return t.score<40;});
+  f.forEach(t=>{
+    const c=sc(t.score);
+    const row=document.createElement("tr");row.className="tx-row";row.onclick=()=>openDr(t);
+    row.innerHTML='<td>'+t.fecha+'</td><td><strong>'+t.beneficiario+'</strong></td><td>'+t.concepto+'</td><td style="text-align:right" class="amount">USD '+t.monto.toLocaleString()+'</td><td style="font-size:12px;color:var(--text-2)">'+t.aprobador+'</td><td><span class="score s-'+c+'"><span class="s-dot '+c+'"></span>'+t.score+' · '+sl(t.score)+'</span></td><td><span class="status st-'+t.estado+'">'+sL(t.estado)+'</span></td>';
+    tb.appendChild(row);
+  });
+}
+function setF(f,b){cf=f;document.querySelectorAll(".f-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");render();}
+
+function openDr(t){
+  const c=sc(t.score);
+  const reasons=t.rh||t.rm||t.rl||[];
+  const rcls=t.score>=70?"high":t.score>=40?"med":"low";
+  const rt=t.score>=70?"Por qué se bloqueó esta transacción":t.score>=40?"Variables que disparan revisión humana":"Validaciones que confirman normalidad";
+  let actions="";
+  if(t.estado==="pending")actions='<div class="actions"><button class="act act-app" onclick="hA(\''+t.id+'\',\'approve\')">✓ Aprobar</button><button class="act act-rev" onclick="hA(\''+t.id+'\',\'escalate\')">⚠ Escalar a CFO</button><button class="act act-blk" onclick="hA(\''+t.id+'\',\'reject\')">✕ Rechazar</button></div>';
+  else if(t.estado==="blocked")actions='<div class="actions"><button class="act act-rev" onclick="hA(\''+t.id+'\',\'investigate\')">🔍 Investigar</button><button class="act act-blk" onclick="hA(\''+t.id+'\',\'confirm_block\')">🛑 Confirmar bloqueo</button></div>';
+  document.getElementById("drC").innerHTML='<div class="dr-h"><div><h2>'+t.id+'</h2><p class="sub">'+t.fecha+'</p></div><button class="close-btn" onclick="closeDr()">✕</button></div><div class="meter"><div class="m-h"><strong>Score de anomalía</strong><span class="score s-'+c+'"><span class="s-dot '+c+'"></span>'+t.score+' / 100 · '+sl(t.score)+'</span></div><div class="m-track"><div class="m-pt" style="left:'+t.score+'%"></div></div><div class="m-l"><span>0 · Normal</span><span>40 · Revisión</span><span>70 · Anomalía</span><span>100</span></div></div><div class="d-row"><strong>Beneficiario</strong><span class="v">'+t.beneficiario+'</span></div><div class="d-row"><strong>CBU destino</strong><span class="v" style="font-family:var(--fm);font-size:12px">'+t.cbu+'</span></div><div class="d-row"><strong>Concepto</strong><span class="v">'+t.concepto+'</span></div><div class="d-row"><strong>Monto</strong><span class="v amount" style="font-size:16px;color:var(--primary)">USD '+t.monto.toLocaleString()+'</span></div><div class="d-row"><strong>Aprobador</strong><span class="v">'+t.aprobador+'</span></div><div class="d-row"><strong>Estado actual</strong><span class="v"><span class="status st-'+t.estado+'">'+sL(t.estado)+'</span></span></div><div class="reason '+rcls+'"><h4>'+rt+'</h4><ul>'+reasons.map(r=>'<li>'+r+'</li>').join("")+'</ul></div>'+actions+'<div style="margin-top:24px;padding:14px;background:var(--bg-3);border-radius:9px;font-size:11.5px;color:var(--text-2);line-height:1.6;font-family:var(--fm)"><strong style="color:var(--text);font-family:var(--fd)">📋 Variables analizadas:</strong> monto, beneficiario, CBU, hora, frecuencia histórica, similitud entre CBU y los habituales, identidad y comportamiento del aprobador, canal, día de la semana, concepto.<br><br><strong style="color:var(--text);font-family:var(--fd)">🤖 Algoritmo:</strong> Isolation Forest entrenado sobre 14.500 transacciones históricas de APDP.</div>';
+  document.getElementById("drBg").classList.add("open");
+  document.getElementById("drawer").classList.add("open");
+}
+function closeDr(){document.getElementById("drBg").classList.remove("open");document.getElementById("drawer").classList.remove("open");}
+function hA(id,a){const m={approve:"✓ Transacción aprobada. El modelo aprenderá de esta validación.",escalate:"⚠ Caso escalado al CFO Martín Sotelo. Notificación enviada.",reject:"✕ Transacción rechazada. Reintento bloqueado por 24 hs.",investigate:"🔍 Caso enviado a investigación. Auditoría interna notificada.",confirm_block:"🛑 Bloqueo confirmado. Caso documentado en registro de incidentes."};showT(m[a]||"Acción realizada.");closeDr();}
+function showT(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3500);}
+window.onload=render;
+</script>
+</body>
+</html>

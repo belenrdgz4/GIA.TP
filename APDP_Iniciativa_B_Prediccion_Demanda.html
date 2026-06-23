@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APDP · Predicción de Demanda · EJE Consultora</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#1F4E79; --primary-d:#15334F; --accent:#2E75B6;
+  --signal:#FF5A1F; --signal-2:#FF7A45; --signal-soft:#FFF1EB; --signal-ink:#C2410C;
+  --bg:#F4F6F9; --bg-2:#FFFFFF; --bg-3:#EBEFF4; --surface:#FFFFFF;
+  --text:#16202C; --text-2:#5A6675; --text-3:#9AA6B4;
+  --line:#E1E7EE;
+  --fd:'Sora',sans-serif; --fb:'Outfit',sans-serif; --fm:'IBM Plex Mono',monospace;
+  --sh:0 4px 18px rgba(20,48,79,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--fd);font-weight:700;letter-spacing:-.01em}
+
+.header{background:linear-gradient(135deg,var(--primary) 0%,var(--accent) 100%);color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 4px rgba(0,0,0,.1);flex-wrap:wrap;gap:12px}
+.h-left{display:flex;align-items:center;gap:16px}
+.mark{width:42px;height:42px;background:#fff;color:var(--primary);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;font-family:var(--fd);position:relative;overflow:hidden;flex:none}
+.mark::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,var(--signal) 60%);opacity:.85}
+.mark span{position:relative;z-index:1}
+.h-info h1{font-family:var(--fd);font-size:17px;font-weight:600;letter-spacing:-.01em}
+.h-info p{font-size:12px;opacity:.88;font-family:var(--fm);margin-top:2px}
+.demo-pill{background:var(--signal-soft);color:var(--signal-ink);padding:6px 14px;border-radius:18px;font-size:11px;font-family:var(--fm);font-weight:600;letter-spacing:.05em}
+
+.container{max-width:1400px;margin:0 auto;padding:24px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:var(--surface);padding:22px;border-radius:14px;box-shadow:var(--sh);border-left:4px solid var(--primary);position:relative}
+.kpi.warn{border-left-color:#D98200}
+.kpi.danger{border-left-color:#dc2626}
+.kpi.success{border-left-color:#1E8E3E}
+.kpi-l{font-family:var(--fm);font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.kpi-v{font-family:var(--fd);font-size:30px;font-weight:800;color:var(--text);margin-top:6px;letter-spacing:-.02em}
+.kpi-t{font-size:12px;margin-top:4px;color:#1E8E3E;font-family:var(--fm)}
+.kpi-t.down{color:#dc2626}
+.kpi-t.muted{color:var(--text-2)}
+
+.main-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:var(--surface);border-radius:14px;padding:22px;box-shadow:var(--sh);border:1px solid var(--line)}
+.panel-title{font-family:var(--fd);font-size:15px;font-weight:600;color:var(--primary);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;letter-spacing:-.01em}
+.selector{padding:7px 13px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:var(--fb);background:var(--surface);color:var(--text);cursor:pointer}
+
+.scen{background:var(--bg-3);padding:12px 14px;border-radius:8px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.scen label{font-family:var(--fm);font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em}
+.scen input[type=range]{width:140px;accent-color:var(--signal)}
+.scen-v{font-family:var(--fm);font-size:13px;font-weight:600;color:var(--signal-ink);min-width:42px}
+.scen-help{font-size:11px;color:var(--text-3);margin-left:auto;font-family:var(--fm)}
+
+.chart-c{position:relative;height:360px}
+
+.legend{display:flex;gap:18px;margin-top:14px;font-size:11.5px;color:var(--text-2);flex-wrap:wrap;font-family:var(--fm)}
+.lg-item{display:flex;align-items:center;gap:6px}
+.lg-c{width:12px;height:12px;border-radius:2px}
+
+.alert-list{max-height:380px;overflow-y:auto}
+.alert{padding:13px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s}
+.alert:hover{background:var(--bg-3)}
+.alert:last-child{border-bottom:none}
+.al-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.al-s{font-family:var(--fd);font-weight:600;font-size:13.5px;color:var(--primary)}
+.al-b{font-size:10px;padding:2px 9px;border-radius:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-family:var(--fm)}
+.b-rup{background:#fee2e2;color:#991b1b}
+.b-sob{background:var(--signal-soft);color:var(--signal-ink)}
+.al-d{font-size:11.5px;color:var(--text-2);line-height:1.4}
+
+.insights{background:var(--signal-soft);border:1px solid rgba(255,90,31,.2);border-left:3px solid var(--signal);border-radius:10px;padding:16px 18px;margin-top:14px}
+.insights h3{font-family:var(--fd);font-size:13px;color:var(--signal-ink);margin-bottom:10px;display:flex;align-items:center;gap:6px;font-weight:600}
+.insights ul{list-style:none;font-size:12.5px;color:var(--text)}
+.insights ul li{padding:4px 0 4px 18px;position:relative;line-height:1.55}
+.insights ul li::before{content:"→";position:absolute;left:0;color:var(--signal-ink);font-weight:700}
+
+.model-info{background:var(--bg-3);padding:13px 15px;border-radius:8px;margin-top:14px;font-size:11.5px;color:var(--text-2);line-height:1.55;font-family:var(--fm)}
+.model-info strong{color:var(--text);font-family:var(--fd);font-weight:600}
+
+@media(max-width:1024px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .main-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-left">
+    <div class="mark"><span>E</span></div>
+    <div class="h-info">
+      <h1>APDP · Predicción de Demanda</h1>
+      <p>POWERED BY AZURE ML · MODELO XGBOOST · ÚLT. ACTUALIZACIÓN: HOY 06:30</p>
+    </div>
+  </div>
+  <div class="demo-pill">MOCK · INICIATIVA B</div>
+</div>
+
+<div class="container">
+
+  <div class="kpi-grid">
+    <div class="kpi success">
+      <div class="kpi-l">SKUs analizados</div>
+      <div class="kpi-v">1.247</div>
+      <div class="kpi-t">+23 desde el mes pasado</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-l">Precisión (MAPE)</div>
+      <div class="kpi-v">8,4%</div>
+      <div class="kpi-t">Mejor que mes anterior (9,1%)</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-l">SKUs con alerta activa</div>
+      <div class="kpi-v">34</div>
+      <div class="kpi-t down">17 ruptura · 17 sobrestock</div>
+    </div>
+    <div class="kpi success">
+      <div class="kpi-l">Capital optimizado YTD</div>
+      <div class="kpi-v">USD 218K</div>
+      <div class="kpi-t">Stock muerto reducido 26%</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Predicción de demanda por SKU</span>
+        <select class="selector" id="skuSel" onchange="renderChart()"></select>
+      </div>
+
+      <div class="scen">
+        <label>Escenario: variación de demanda</label>
+        <input type="range" min="-30" max="30" value="0" id="slider" oninput="onScenarioChange()">
+        <span class="scen-v" id="scenV">0%</span>
+        <span class="scen-help">(simulá impacto macro)</span>
+      </div>
+
+      <div class="chart-c">
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="legend">
+        <div class="lg-item"><span class="lg-c" style="background:#1F4E79"></span> Histórico (24 meses)</div>
+        <div class="lg-item"><span class="lg-c" style="background:#2E75B6"></span> Predicción P50</div>
+        <div class="lg-item"><span class="lg-c" style="background:rgba(46,117,182,.2)"></span> Banda P10–P90</div>
+      </div>
+
+      <div class="model-info" id="modelInfo">
+        <strong>Variables utilizadas:</strong> histórico ventas, estacionalidad mensual, precio del acero, parque automotor, tipo de cambio, IPC, eventos macro.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">⚠ Alertas activas</div>
+      <div class="alert-list" id="alertList"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">💡 Insights del modelo este mes</div>
+    <div class="insights">
+      <h3>Recomendaciones automáticas para Operaciones y Compras</h3>
+      <ul>
+        <li>Anticipar producción de <strong>AP-4521 (Hilux 4x4)</strong> y <strong>AP-3201 (Ranger)</strong>: la demanda proyectada Mayo-Julio supera en 32% el promedio anual por estacionalidad otoño-invierno.</li>
+        <li>Revisar promoción de <strong>AP-2106 (Amarok trasero)</strong>: 8 meses sin movimiento y stock proyectado supera 9 meses de cobertura.</li>
+        <li>Consolidar compra de acero al cierre del Q2: predicciones agregadas muestran peak de demanda en Junio (+18% vs. Mayo).</li>
+        <li>Riesgo de ruptura proyectado para <strong>AP-6010 (Cronos)</strong>: solicitar producción anticipada antes del 15 de mayo.</li>
+        <li>Cambio de pendiente detectado en extremos de dirección Renault (ED-1010): posible efecto venta intensiva Sandero en abril.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const SKUs=[
+  {sku:"AP-4521",desc:"Amortiguador delantero Hilux 4x4",base:280,season:1.4,trend:0.8,alert:"ruptura"},
+  {sku:"AP-4522",desc:"Amortiguador trasero Hilux 4x4",base:240,season:1.4,trend:0.6,alert:null},
+  {sku:"AP-3201",desc:"Amortiguador delantero Ranger",base:220,season:1.3,trend:1.0,alert:"ruptura"},
+  {sku:"AP-2105",desc:"Amortiguador delantero Amarok",base:110,season:1.2,trend:-0.5,alert:null},
+  {sku:"AP-2106",desc:"Amortiguador trasero Amarok",base:95,season:1.2,trend:-1.2,alert:"sobrestock"},
+  {sku:"AP-1810",desc:"Amortiguador delantero S10",base:160,season:1.2,trend:0.3,alert:null},
+  {sku:"AP-5510",desc:"Amortiguador delantero Sandero",base:380,season:1.15,trend:1.5,alert:null},
+  {sku:"AP-6010",desc:"Amortiguador delantero Cronos",base:320,season:1.2,trend:2.0,alert:"ruptura"},
+  {sku:"AP-7010",desc:"Amortiguador delantero Peugeot 208",base:290,season:1.15,trend:0.4,alert:null},
+  {sku:"AP-8010",desc:"Amortiguador delantero Gol",base:410,season:1.1,trend:-0.3,alert:"sobrestock"},
+  {sku:"ED-1001",desc:"Extremo dirección Hilux",base:180,season:1.1,trend:0.5,alert:null},
+  {sku:"ED-1010",desc:"Extremo dirección Sandero",base:240,season:1.1,trend:1.8,alert:null},
+];
+const MESES=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+
+function genSer(sku){
+  const hist=[],lh=[];
+  const season=[0.85,0.85,0.95,1.15,1.30,1.40,1.35,1.25,1.05,0.95,0.90,0.85];
+  let mi=4,yo=0;
+  for(let i=0;i<24;i++){
+    const m=mi%12;
+    const tf=1+(sku.trend*i/200);
+    const n=1+(Math.random()-0.5)*0.15;
+    hist.push(Math.round(sku.base*season[m]*tf*n));
+    lh.push(MESES[m]+" "+(2024+yo).toString().substr(2));
+    mi++;if(mi%12===0)yo++;
+  }
+  const p50=[],p10=[],p90=[],lp=[];
+  for(let i=0;i<6;i++){
+    const m=mi%12;
+    const tf=1+(sku.trend*(24+i)/200);
+    const c=sku.base*season[m]*tf;
+    const ci=c*0.12;
+    p50.push(Math.round(c));p10.push(Math.round(c-ci));p90.push(Math.round(c+ci));
+    lp.push(MESES[m]+" "+(2024+yo).toString().substr(2));
+    mi++;if(mi%12===0)yo++;
+  }
+  return{labels:[...lh,...lp],historical:[...hist,...Array(6).fill(null)],predictionP50:[...Array(24).fill(null),...p50],predictionP10:[...Array(24).fill(null),...p10],predictionP90:[...Array(24).fill(null),...p90],splitPoint:24};
+}
+
+const sel=document.getElementById("skuSel");
+SKUs.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=s.sku+" — "+s.desc;sel.appendChild(o);});
+
+let chart,scen=1.0;
+function renderChart(){
+  const sku=SKUs[sel.value];
+  const ser=genSer(sku);
+  const adjP50=ser.predictionP50.map(v=>v===null?null:Math.round(v*scen));
+  const adjP10=ser.predictionP10.map(v=>v===null?null:Math.round(v*scen));
+  const adjP90=ser.predictionP90.map(v=>v===null?null:Math.round(v*scen));
+  const lh=ser.historical[ser.splitPoint-1];
+  const c50=[...adjP50];c50[ser.splitPoint-1]=lh;
+  const c10=[...adjP10];c10[ser.splitPoint-1]=lh;
+  const c90=[...adjP90];c90[ser.splitPoint-1]=lh;
+  if(chart)chart.destroy();
+  const ctx=document.getElementById("chart").getContext("2d");
+  chart=new Chart(ctx,{type:"line",data:{labels:ser.labels,datasets:[
+    {label:"P90",data:c90,borderColor:"transparent",backgroundColor:"rgba(46,117,182,0.18)",fill:"+1",pointRadius:0,tension:.3},
+    {label:"P10",data:c10,borderColor:"transparent",backgroundColor:"rgba(46,117,182,0.18)",fill:false,pointRadius:0,tension:.3},
+    {label:"Predicción P50",data:c50,borderColor:"#2E75B6",backgroundColor:"#2E75B6",borderDash:[6,4],pointRadius:3,pointHoverRadius:5,tension:.3,fill:false},
+    {label:"Histórico",data:ser.historical,borderColor:"#1F4E79",backgroundColor:"#1F4E79",pointRadius:3,pointHoverRadius:5,tension:.3,fill:false,borderWidth:2.5}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y===null?null:c.dataset.label+": "+c.parsed.y+" u."},filter:i=>i.parsed.y!==null&&!i.dataset.label.includes("P9")&&!i.dataset.label.includes("P1")||i.dataset.label==="Predicción P50"}},scales:{y:{beginAtZero:false,title:{display:true,text:"Unidades / mes",font:{size:11}},grid:{color:"#E1E7EE"}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  updInfo(sku,adjP50);
+}
+function updInfo(sku,preds){
+  const tot=preds.filter(v=>v!==null).reduce((a,b)=>a+b,0);
+  const prom=Math.round(tot/6);
+  const v=scen!==1.0?"<br><strong>Ajuste por escenario:</strong> "+((scen-1)*100).toFixed(0)+"%":"";
+  document.getElementById("modelInfo").innerHTML='<strong>SKU:</strong> '+sku.sku+' — '+sku.desc+'<br><strong>Demanda total próx. 6 meses:</strong> '+tot.toLocaleString()+' u.<br><strong>Promedio mensual:</strong> '+prom.toLocaleString()+' u.<br><strong>Variables:</strong> histórico (24m), estacionalidad, precio del acero, parque automotor, tipo de cambio, IPC.'+v;
+}
+function onScenarioChange(){const v=parseInt(document.getElementById("slider").value);scen=1+(v/100);document.getElementById("scenV").textContent=(v>0?"+":"")+v+"%";renderChart();}
+
+function renderAlerts(){
+  const list=document.getElementById("alertList");list.innerHTML="";
+  SKUs.filter(s=>s.alert).forEach(s=>{
+    const item=document.createElement("div");item.className="alert";
+    item.onclick=()=>{const i=SKUs.findIndex(x=>x.sku===s.sku);sel.value=i;renderChart();document.querySelector('.main-grid').scrollIntoView({behavior:'smooth',block:'start'});};
+    const bc=s.alert==="ruptura"?"b-rup":"b-sob";
+    const d=s.alert==="ruptura"?"Demanda proyectada supera stock + producción comprometida en los próximos 60 días.":"Cobertura proyectada supera 9 meses al ritmo actual.";
+    item.innerHTML='<div class="al-h"><span class="al-s">'+s.sku+'</span><span class="al-b '+bc+'">'+s.alert+'</span></div><div class="al-d"><strong>'+s.desc+'</strong></div><div class="al-d" style="margin-top:4px">'+d+'</div>';
+    list.appendChild(item);
+  });
+}
+window.onload=()=>{renderAlerts();renderChart();};
+</script>
+</body>
+</html>
